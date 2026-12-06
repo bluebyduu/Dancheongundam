@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ChangsalFrameCorners, DancheongSeal } from '@/src/components/DancheongMotifs';
-import { GENERATED_GALLERY_IMAGES, THEME_PRESETS } from '@/src/data/defaults';
+import { GENERATED_GALLERY_IMAGES, THEME_PRESETS } from '@/src/utils/defaults';
 import type {
   AnalyticsData,
   ArticlePost,

@@ -2,7 +2,7 @@ import {
   DEFAULT_ARTICLES,
   DEFAULT_SITE_CONFIG,
   DEMO_MEMBER,
-} from '@/src/data/defaults';
+} from '@/src/utils/defaults';
 import type {
   AnalyticsData,
   ArticlePost,

@@ -16,7 +16,7 @@ import { ManseoryeokChart } from '@/src/components/ManseoryeokChart';
 import { MyPageModal } from '@/src/components/MyPageModal';
 import { MyReadingsView } from '@/src/components/MyReadingsView';
 import { SajuAnalysisTabs } from '@/src/components/SajuAnalysisTabs';
-import { DEFAULT_SAJU_INPUT, DEMO_MEMBER } from '@/src/data/defaults';
+import { DEFAULT_SAJU_INPUT, DEMO_MEMBER } from '@/src/utils/defaults';
 import type {
   AnalyticsData,
   AppView,

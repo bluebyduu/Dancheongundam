@@ -18,7 +18,7 @@ import {
   DancheongSeal,
   MinhwaLineAccent,
 } from '@/src/components/DancheongMotifs';
-import { DEFAULT_SAJU_INPUT, HERO_ARTWORK_PATH } from '@/src/data/defaults';
+import { DEFAULT_SAJU_INPUT, HERO_ARTWORK_PATH } from '@/src/utils/defaults';
 import type {
   CalendarType,
   Gender,
