@@ -1,0 +1,504 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'kmj890309@gmail.com';
+    }
+
+    function isValidPublicUsername(data) {
+      return data.keys().hasAll(['username', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['username', 'ownerUid', 'createdAt'])
+        && data.username is string
+        && data.username.size() >= 4
+        && data.username.size() <= 16
+        && data.username.matches('^[a-z0-9_]{4,16}$')
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOptionalBenefits(val) {
+      return val is map
+        && val.keys().hasAll(['dailyFortuneReminder', 'loveAndColumnAlert'])
+        && val.keys().hasOnly(['dailyFortuneReminder', 'loveAndColumnAlert'])
+        && val.dailyFortuneReminder is bool
+        && val.loveAndColumnAlert is bool;
+    }
+
+    function isValidOptionalConsent(val) {
+      return val is map
+        && val.keys().hasAll(['privacyRequiredAgreed', 'marketingOptionalAgreed'])
+        && val.keys().hasOnly(['privacyRequiredAgreed', 'marketingOptionalAgreed'])
+        && val.privacyRequiredAgreed is bool
+        && val.marketingOptionalAgreed is bool;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'username',
+          'passwordHash',
+          'passwordSalt',
+          'phoneNumber',
+          'realName',
+          'nickname',
+          'joinedAt',
+          'readingCount',
+          'lastLoginAt',
+          'lastReadingAt',
+          'isDemo',
+          'contactBenefits',
+          'contactConsent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'username',
+          'passwordHash',
+          'passwordSalt',
+          'phoneNumber',
+          'realName',
+          'nickname',
+          'joinedAt',
+          'readingCount',
+          'lastLoginAt',
+          'lastReadingAt',
+          'isDemo',
+          'contactBenefits',
+          'contactConsent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.username is string
+        && data.username.size() >= 4
+        && data.username.size() <= 16
+        && data.username.matches('^[a-z0-9_]{4,16}$')
+        && data.passwordHash is string
+        && data.passwordHash.size() >= 16
+        && data.passwordHash.size() <= 256
+        && data.passwordSalt is string
+        && data.passwordSalt.size() >= 8
+        && data.passwordSalt.size() <= 128
+        && data.phoneNumber is string
+        && data.phoneNumber.size() >= 9
+        && data.phoneNumber.size() <= 24
+        && data.realName is string
+        && data.realName.size() >= 1
+        && data.realName.size() <= 5
+        && data.nickname is string
+        && data.nickname.size() <= 12
+        && data.joinedAt is string
+        && data.joinedAt.size() >= 4
+        && data.joinedAt.size() <= 32
+        && data.readingCount is int
+        && data.readingCount >= 0
+        && data.readingCount <= 100000
+        && data.lastLoginAt is string
+        && data.lastLoginAt.size() <= 32
+        && data.lastReadingAt is string
+        && data.lastReadingAt.size() <= 32
+        && data.isDemo is bool
+        && data.isDemo == false
+        && isValidOptionalBenefits(data.contactBenefits)
+        && isValidOptionalConsent(data.contactConsent)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSajuInputMap(inp) {
+      return inp is map
+        && inp.keys().hasAll([
+          'name',
+          'nickname',
+          'gender',
+          'calendarType',
+          'isLeapMonth',
+          'year',
+          'month',
+          'day',
+          'hour',
+          'minute',
+          'unknownTime'
+        ])
+        && inp.keys().hasOnly([
+          'name',
+          'nickname',
+          'gender',
+          'calendarType',
+          'isLeapMonth',
+          'year',
+          'month',
+          'day',
+          'hour',
+          'minute',
+          'unknownTime',
+          'phoneNumber',
+          'contactBenefits',
+          'contactConsent'
+        ])
+        && inp.name is string
+        && inp.name.size() >= 1
+        && inp.name.size() <= 5
+        && inp.nickname is string
+        && inp.nickname.size() <= 12
+        && inp.gender in ['male', 'female']
+        && inp.calendarType in ['solar', 'lunar']
+        && inp.isLeapMonth is bool
+        && inp.year is int
+        && inp.year >= 1900
+        && inp.year <= 2100
+        && inp.month is int
+        && inp.month >= 1
+        && inp.month <= 12
+        && inp.day is int
+        && inp.day >= 1
+        && inp.day <= 31
+        && inp.hour is int
+        && inp.hour >= 0
+        && inp.hour <= 23
+        && inp.minute is int
+        && inp.minute >= 0
+        && inp.minute <= 59
+        && inp.unknownTime is bool;
+    }
+
+    function isValidReading(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'memberId',
+          'realName',
+          'nickname',
+          'displayName',
+          'input',
+          'birthSummary',
+          'ilganSummary',
+          'createdAtLabel',
+          'isAutoDefault',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'memberId',
+          'realName',
+          'nickname',
+          'displayName',
+          'input',
+          'birthSummary',
+          'ilganSummary',
+          'createdAtLabel',
+          'isAutoDefault',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && isValidId(data.memberId)
+        && data.realName is string
+        && data.realName.size() >= 1
+        && data.realName.size() <= 5
+        && data.nickname is string
+        && data.nickname.size() <= 12
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 12
+        && isValidSajuInputMap(data.input)
+        && data.birthSummary is string
+        && data.birthSummary.size() >= 1
+        && data.birthSummary.size() <= 120
+        && data.ilganSummary is string
+        && data.ilganSummary.size() >= 1
+        && data.ilganSummary.size() <= 160
+        && data.createdAtLabel is string
+        && data.createdAtLabel.size() >= 1
+        && data.createdAtLabel.size() <= 32
+        && data.isAutoDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['texts', 'theme', 'seo', 'updatedAt'])
+        && data.keys().hasOnly(['texts', 'theme', 'seo', 'updatedAt'])
+        && data.texts is map
+        && data.theme is map
+        && data.seo is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'hanjaSubtitle',
+          'category',
+          'author',
+          'publishedAt',
+          'readTime',
+          'imageUrl',
+          'summary',
+          'content',
+          'featured',
+          'published',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'hanjaSubtitle',
+          'category',
+          'author',
+          'publishedAt',
+          'readTime',
+          'imageUrl',
+          'summary',
+          'content',
+          'featured',
+          'published',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.hanjaSubtitle is string
+        && data.hanjaSubtitle.size() <= 120
+        && data.category in ['명리학 칼럼', '운세 이야기', '공지사항']
+        && data.author is string
+        && data.author.size() >= 1
+        && data.author.size() <= 60
+        && data.publishedAt is string
+        && data.publishedAt.size() >= 4
+        && data.publishedAt.size() <= 24
+        && data.readTime is string
+        && data.readTime.size() >= 1
+        && data.readTime.size() <= 24
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 512
+        && data.summary is string
+        && data.summary.size() <= 500
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 20000
+        && data.featured is bool
+        && data.published is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalytics(data) {
+      return data.keys().hasAll([
+          'totalVisits',
+          'totalCalculations',
+          'totalColumnReads',
+          'totalShares',
+          'dailyMetrics',
+          'ilganCounts',
+          'deviceCounts',
+          'recentReadings',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'totalVisits',
+          'totalCalculations',
+          'totalColumnReads',
+          'totalShares',
+          'dailyMetrics',
+          'ilganCounts',
+          'deviceCounts',
+          'recentReadings',
+          'updatedAt'
+        ])
+        && data.totalVisits is int
+        && data.totalVisits >= 0
+        && data.totalCalculations is int
+        && data.totalCalculations >= 0
+        && data.totalColumnReads is int
+        && data.totalColumnReads >= 0
+        && data.totalShares is int
+        && data.totalShares >= 0
+        && data.dailyMetrics is list
+        && data.dailyMetrics.size() <= 30
+        && data.ilganCounts is map
+        && data.deviceCounts is map
+        && data.recentReadings is list
+        && data.recentReadings.size() <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection check document (startup testConnection)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Public username uniqueness checks (contains zero PII, listing disabled)
+    match /publicUsernames/{username} {
+      allow get: if isValidId(username);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(username)
+        && isValidPublicUsername(incoming())
+        && incoming().username == username
+        && incoming().createdAt == request.time
+        && !exists(/databases/$(database)/documents/publicUsernames/$(username));
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(username)
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+
+    // Permanent registered member profiles (strict owner or admin access)
+    match /members/{memberId} {
+      allow get: if isVerifiedUser()
+        && isValidId(memberId)
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isVerifiedUser()
+        && (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidMember(incoming())
+        && incoming().id == memberId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidMember(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().username == existing().username
+        && incoming().realName == existing().realName
+        && incoming().joinedAt == existing().joinedAt
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['passwordHash', 'passwordSalt', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['contactBenefits', 'contactConsent', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'readingCount', 'lastReadingAt', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(memberId)
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+
+    // Permanent Saju reading records belonging to registered members
+    match /readings/{readingId} {
+      allow get: if isVerifiedUser()
+        && isValidId(readingId)
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isVerifiedUser()
+        && (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(readingId)
+        && isValidReading(incoming())
+        && incoming().id == readingId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/members/$(incoming().memberId))
+        && get(/databases/$(database)/documents/members/$(incoming().memberId)).data.ownerUid == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(readingId)
+        && isValidReading(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().memberId == existing().memberId
+        && incoming().realName == existing().realName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'displayName', 'input', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(readingId)
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+
+    // Site configuration (public read of 'main', admin write)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Library articles (public read when published, admin full management)
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().id == articleId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // Admin analytics (admin only)
+    match /analytics/{docId} {
+      allow get: if isAdmin() && isValidId(docId) && docId == 'main';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidAnalytics(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}

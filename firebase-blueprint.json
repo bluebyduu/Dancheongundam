@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "PublicUsername": {
+      "title": "PublicUsername",
+      "description": "Uniqueness reservation for a member login username without any PII.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[a-z0-9_]{4,16}$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["username", "ownerUid", "createdAt"]
+    },
+    "MemberAccount": {
+      "title": "MemberAccount",
+      "description": "Registered Saju member account persisted permanently in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[a-z0-9_]{4,16}$"
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        },
+        "passwordSalt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 24
+        },
+        "realName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "joinedAt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "readingCount": {
+          "type": "integer"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lastReadingAt": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "contactBenefits": {
+          "type": "object"
+        },
+        "contactConsent": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "username",
+        "passwordHash",
+        "passwordSalt",
+        "phoneNumber",
+        "realName",
+        "joinedAt",
+        "readingCount",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedReadingRecord": {
+      "title": "SavedReadingRecord",
+      "description": "Saved Saju calculation record belonging to a registered member.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "realName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "input": {
+          "type": "object"
+        },
+        "birthSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ilganSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "isAutoDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "memberId",
+        "realName",
+        "nickname",
+        "displayName",
+        "input",
+        "birthSummary",
+        "ilganSummary",
+        "createdAtLabel",
+        "isAutoDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfigDoc": {
+      "title": "SiteConfigDoc",
+      "description": "Global site texts, theme palette, and SEO configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "texts": { "type": "object" },
+        "theme": { "type": "object" },
+        "seo": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["texts", "theme", "seo", "updatedAt"]
+    },
+    "ArticlePostDoc": {
+      "title": "ArticlePostDoc",
+      "description": "Myeongri library article managed by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "hanjaSubtitle": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["명리학 칼럼", "운세 이야기", "공지사항"] },
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "publishedAt": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "hanjaSubtitle",
+        "category",
+        "author",
+        "publishedAt",
+        "readTime",
+        "imageUrl",
+        "summary",
+        "content",
+        "featured",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsDoc": {
+      "title": "AnalyticsDoc",
+      "description": "Aggregated site analytics managed by admin.",
+      "type": "object",
+      "properties": {
+        "totalVisits": { "type": "integer" },
+        "totalCalculations": { "type": "integer" },
+        "totalColumnReads": { "type": "integer" },
+        "totalShares": { "type": "integer" },
+        "dailyMetrics": { "type": "array" },
+        "ilganCounts": { "type": "object" },
+        "deviceCounts": { "type": "object" },
+        "recentReadings": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "totalVisits",
+        "totalCalculations",
+        "totalColumnReads",
+        "totalShares",
+        "dailyMetrics",
+        "ilganCounts",
+        "deviceCounts",
+        "recentReadings",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicUsernames/{username}": {
+      "schema": { "$ref": "#/entities/PublicUsername" },
+      "description": "Publicly checkable username reservation docs containing no PII."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberAccount" },
+      "description": "Permanent member accounts accessible strictly by the owning verified Google account or site admin."
+    },
+    "/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/SavedReadingRecord" },
+      "description": "Permanent Saju calculation records linked to a registered member."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfigDoc" },
+      "description": "Site texts, theme, and SEO settings."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticlePostDoc" },
+      "description": "Library column articles."
+    },
+    "/analytics/{docId}": {
+      "schema": { "$ref": "#/entities/AnalyticsDoc" },
+      "description": "Admin-only analytics summary."
+    }
+  }
+}

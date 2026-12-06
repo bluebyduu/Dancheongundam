@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ink: #f6f4ef;
+  --surface-ink: #fcfbf8;
+  --surface-inset: #eeebe3;
+  --border-ink: rgba(27, 34, 48, 0.14);
+  --border-subtle: rgba(27, 34, 48, 0.08);
+  --text-hanji: #1b2230;
+  --text-muted: #505c70;
+  --accent-crimson: #4b89c7;
+  --accent-jade: #e695ab;
+  --accent-gold: #4b89c7;
+  --accent-blue-soft: #6ba4d9;
+  --accent-pink-soft: #f2b5c4;
+  --accent-on-primary: #fcfbf8;
+  --accent-on-secondary: #1b2230;
+  --grain-opacity: 0.08;
+  --font-display: "Gowun Batang", "Noto Serif KR", serif;
+  --font-body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Ohaeng 5-Element Badge Tokens (목:녹색, 화:주황/홍색, 토:황토/갈색, 금:은회색, 수:청색) */
+  --ohaeng-wood-bar: #44846d;
+  --ohaeng-wood-text: #275e4b;
+  --ohaeng-wood-bg: rgba(68, 132, 109, 0.16);
+
+  --ohaeng-fire-bar: #d46b7e;
+  --ohaeng-fire-text: #a33d51;
+  --ohaeng-fire-bg: rgba(230, 149, 171, 0.28);
+
+  --ohaeng-earth-bar: #b98952;
+  --ohaeng-earth-text: #7d5627;
+  --ohaeng-earth-bg: rgba(185, 137, 82, 0.19);
+
+  --ohaeng-metal-bar: #7b8494;
+  --ohaeng-metal-text: #3b4454;
+  --ohaeng-metal-bg: rgba(123, 132, 148, 0.16);
+
+  --ohaeng-water-bar: #4b89c7;
+  --ohaeng-water-text: #26598e;
+  --ohaeng-water-bg: rgba(107, 164, 217, 0.2);
+}
+
+html[data-theme="dark"] {
+  --surface-inset: #131823;
+  --border-ink: rgba(107, 164, 217, 0.22);
+  --border-subtle: rgba(246, 244, 239, 0.1);
+  --text-hanji: #f6f4ef;
+  --text-muted: #a9b4c6;
+  --accent-on-primary: #fcfbf8;
+  --accent-on-secondary: #1b2230;
+
+  --ohaeng-wood-bar: #5ea88d;
+  --ohaeng-wood-text: #92d4bc;
+  --ohaeng-wood-bg: rgba(94, 168, 141, 0.2);
+
+  --ohaeng-fire-bar: #e695ab;
+  --ohaeng-fire-text: #f6c2d0;
+  --ohaeng-fire-bg: rgba(242, 181, 196, 0.2);
+
+  --ohaeng-earth-bar: #d3a66e;
+  --ohaeng-earth-text: #ebd0a7;
+  --ohaeng-earth-bg: rgba(211, 166, 110, 0.2);
+
+  --ohaeng-metal-bar: #b4becd;
+  --ohaeng-metal-text: #e4e9f2;
+  --ohaeng-metal-bg: rgba(180, 190, 205, 0.18);
+
+  --ohaeng-water-bar: #6ba4d9;
+  --ohaeng-water-text: #9ec9f2;
+  --ohaeng-water-bg: rgba(107, 164, 217, 0.22);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-ink);
+  color: var(--text-hanji);
+  font-family: var(--font-body);
+}
+
+body {
+  background-color: var(--bg-ink);
+  color: var(--text-hanji);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+span,
+li,
+button,
+label {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-scope {
+  --font-mono: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hanji Mulberry Paper Grain Texture Overlay */
+.hanji-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='hanjiNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hanjiNoise)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="dark"] .hanji-grain-overlay {
+  mix-blend-mode: overlay;
+}
+
+/* Soft celadon-blue & sunset-pink atmospheric paper wash */
+.hanji-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 59;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(107, 164, 217, 0.09) 0%, transparent 48%),
+    radial-gradient(ellipse at 88% 12%, rgba(242, 181, 196, 0.11) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(75, 137, 199, 0.05) 0%, transparent 55%);
+}
+
+/* Subtle halftone / duotone paper surface helper */
+.minhwa-paper-card {
+  background-image:
+    radial-gradient(rgba(75, 137, 199, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(230, 149, 171, 0.035) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+.duotone-artwork {
+  filter: contrast(1.03) saturate(0.96);
+}
+
+/* Custom focus ring for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--accent-crimson);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(75, 137, 199, 0.32);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 137, 199, 0.54);
+}
+
+/* Seamless infinite horizontal marquee for 7-fortune preview cards */
+@keyframes dancheong-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.dancheong-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 3%,
+    black 97%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 3%,
+    black 97%,
+    transparent 100%
+  );
+}
+
+.dancheong-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: dancheong-marquee 42s linear infinite;
+}
+
+.dancheong-marquee-viewport:hover .dancheong-marquee-track,
+.dancheong-marquee-viewport:focus-within .dancheong-marquee-track,
+.dancheong-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .dancheong-marquee-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .dancheong-marquee-track {
+    animation: none !important;
+  }
+}
+

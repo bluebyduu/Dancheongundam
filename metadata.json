@@ -1,0 +1,6 @@
+{
+  "name": "단청운담 | 丹靑運談",
+  "description": "조선의 한지와 먹, 단청의 미학을 담은 한국 전통 명리학 기반 만세력 및 심층 사주풀이 웹 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
