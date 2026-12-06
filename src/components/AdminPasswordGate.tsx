@@ -18,6 +18,7 @@ export function AdminPasswordGate({ onVerifySuccess, onCancel }: AdminPasswordGa
   const [showPasscode, setShowPasscode] = useState(false);
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [isUnclaimedSetup, setIsUnclaimedSetup] = useState(false);
+  const [authMode, setAuthMode] = useState<'server' | 'local'>('server');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -27,11 +28,13 @@ export function AdminPasswordGate({ onVerifySuccess, onCancel }: AdminPasswordGa
     apiGetAdminStatus()
       .then((status) => {
         if (!active) return;
+        setAuthMode(status.mode);
         setIsUnclaimedSetup(!status.configured);
       })
       .catch(() => {
         if (!active) return;
-        setIsUnclaimedSetup(false);
+        setAuthMode('local');
+        setIsUnclaimedSetup(true);
       })
       .finally(() => {
         if (!active) return;
@@ -112,7 +115,9 @@ export function AdminPasswordGate({ onVerifySuccess, onCancel }: AdminPasswordGa
               </h2>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
                 {isUnclaimedSetup
-                  ? '아직 관리자 비밀번호가 등록되지 않았습니다. 앞으로 사용할 관리자 비밀번호를 설정하시면 대시보드로 바로 이동합니다.'
+                  ? authMode === 'local'
+                    ? '정적 호스팅 환경에서 처음 접속하셨습니다. 이 브라우저에서 사용할 관리자 비밀번호(4자 이상)를 설정하시면 대시보드로 바로 이동합니다.'
+                    : '아직 관리자 비밀번호가 등록되지 않았습니다. 앞으로 사용할 관리자 비밀번호를 설정하시면 대시보드로 바로 이동합니다.'
                   : '관리자 대시보드를 열람하려면 관리자 비밀번호를 입력해야 합니다.'}
               </p>
             </div>
