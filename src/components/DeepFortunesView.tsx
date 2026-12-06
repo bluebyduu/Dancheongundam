@@ -30,6 +30,7 @@ import {
 } from '@/src/utils/deepFortunes';
 import { applyDisplayHonorific, getDisplayName } from '@/src/utils/nameDisplay';
 import { OHAENG_META } from '@/src/utils/sajuEngine';
+import { buildSajuVisualAtmosphere } from '@/src/utils/sajuVisualTheme';
 
 interface DeepFortunesViewProps {
   result: SajuResult;
@@ -101,6 +102,7 @@ export function DeepFortunesView({
   const realName = result.input.name.trim();
   const displayName = getDisplayName(result.input);
   const structure = useMemo(() => analyzeMyeongriStructure(result), [result]);
+  const atmosphere = useMemo(() => buildSajuVisualAtmosphere(result), [result]);
 
   const rawReport = useMemo(
     () => reportCache[activeCategory] || buildDeepFortuneReport(result, activeCategory),
@@ -130,8 +132,19 @@ export function DeepFortunesView({
   return (
     <section className="mx-auto max-w-[1200px] px-4 sm:px-5 pt-6 pb-12 md:px-8 space-y-6">
       {/* Top Hub Summary & Structural Anchor */}
-      <div className="rounded-lg border border-[var(--border-ink)] bg-[var(--surface-ink)] minhwa-paper-card p-5 sm:p-7">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
+      <div
+        className="relative overflow-hidden rounded-lg border border-[var(--border-ink)] bg-[var(--surface-ink)] minhwa-paper-card p-5 sm:p-7"
+        style={{ backgroundImage: atmosphere.cardAuraGradient }}
+      >
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <img
+            src={atmosphere.artworkUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute right-0 top-0 h-56 w-80 object-cover opacity-[0.1] [mask-image:radial-gradient(ellipse_at_85%_18%,black_0%,transparent_75%)]"
+          />
+        </div>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
           <div className="flex items-start gap-3.5 min-w-0">
             <DancheongSeal
               text={`${result.pillars.day.stemHanja}${result.pillars.day.branchHanja}運`}
@@ -186,7 +199,7 @@ export function DeepFortunesView({
         </div>
 
         {/* 7-Topic Navigation Grid */}
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="relative z-10 mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {FORTUNE_CATEGORIES.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.key];
             const isSelected = activeCategory === cat.key;

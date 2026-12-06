@@ -484,11 +484,26 @@ async function startServer() {
     }
   });
 
-  // Optional AI Future Spouse Portrait endpoint (uses server-side GEMINI_API_KEY when available)
+  // Dynamic AI Future Spouse Portrait endpoint (uses server-side GEMINI_API_KEY when available)
   app.post('/api/spouse-portrait', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
-    if (!prompt || prompt.length > 2500) {
-      res.status(400).json({ fallback: true, message: 'Invalid portrait prompt' });
+    const aspectRatioRaw = typeof req.body?.aspectRatio === 'string' ? req.body.aspectRatio.trim() : '3:4';
+    const aspectRatio = ['1:1', '3:4', '4:3', '9:16', '16:9'].includes(aspectRatioRaw)
+      ? aspectRatioRaw
+      : '3:4';
+    const rawSeed = Number(req.body?.seed);
+    const seed =
+      Number.isFinite(rawSeed) && rawSeed >= 0
+        ? Math.floor(rawSeed) % 2147483647
+        : Math.floor(Math.random() * 2147483646) + 1;
+
+    if (!prompt || prompt.length > 3500) {
+      res.status(400).json({
+        fallback: true,
+        fallbackReason: 'invalid_prompt',
+        message: 'Invalid portrait prompt',
+      });
       return;
     }
 
@@ -496,6 +511,7 @@ async function startServer() {
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
       res.json({
         fallback: true,
+        fallbackReason: 'no_api_key',
         message: 'Server AI key not configured; using curated Saju portrait.',
       });
       return;
@@ -511,17 +527,38 @@ async function startServer() {
         },
       });
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.1-flash-lite-image',
-        contents: {
-          parts: [{ text: prompt }],
-        },
-        config: {
-          imageConfig: {
-            aspectRatio: '3:4',
+      let response;
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-3.1-flash-lite-image',
+          contents: {
+            parts: [{ text: prompt }],
           },
-        },
-      });
+          config: {
+            seed,
+            imageConfig: {
+              aspectRatio,
+            },
+          },
+        });
+      } catch (seedErr) {
+        const msg = seedErr instanceof Error ? seedErr.message : String(seedErr);
+        if (msg.toLowerCase().includes('seed')) {
+          response = await ai.models.generateContent({
+            model: 'gemini-3.1-flash-lite-image',
+            contents: {
+              parts: [{ text: prompt }],
+            },
+            config: {
+              imageConfig: {
+                aspectRatio,
+              },
+            },
+          });
+        } else {
+          throw seedErr;
+        }
+      }
 
       const parts = response.candidates?.[0]?.content?.parts ?? [];
       for (const part of parts) {
@@ -530,6 +567,7 @@ async function startServer() {
           res.json({
             fallback: false,
             imageUrl: `data:${mimeType};base64,${part.inlineData.data}`,
+            seedUsed: seed,
           });
           return;
         }
@@ -537,13 +575,15 @@ async function startServer() {
 
       res.json({
         fallback: true,
+        fallbackReason: 'no_inline_image',
         message: 'No inline image returned; using curated Saju portrait.',
       });
     } catch (err) {
       console.warn('Spouse portrait API fallback triggered:', err);
       res.json({
         fallback: true,
-        message: 'Using curated Saju-matched portrait.',
+        fallbackReason: 'api_error',
+        message: err instanceof Error ? err.message : 'Using curated Saju-matched portrait.',
       });
     }
   });

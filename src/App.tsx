@@ -34,6 +34,7 @@ import { submitSajuToFormspree } from '@/src/utils/formspree';
 import { getDisplayName } from '@/src/utils/nameDisplay';
 import { maskPhoneNumber, summarizeBenefits } from '@/src/utils/phone';
 import { calculateSaju, fetchAndMergeAiReport } from '@/src/utils/sajuEngine';
+import { buildSajuVisualAtmosphere } from '@/src/utils/sajuVisualTheme';
 import {
   apiChangePassword,
   apiCheckUsernameAvailable,
@@ -250,6 +251,10 @@ export default function App() {
 
   const [sajuInput, setSajuInput] = useState<SajuInput>(() => initialBoot.initialInput);
   const [sajuResult, setSajuResult] = useState<SajuResult>(() => initialBoot.initialResult);
+  const sajuAtmosphere = useMemo(
+    () => buildSajuVisualAtmosphere(sajuResult),
+    [sajuResult]
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [loadingName, setLoadingName] = useState('');
   const calcSeqRef = useRef(0);
@@ -1169,6 +1174,22 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-ink)] text-[var(--text-hanji)] relative">
+      {/* Dynamic Saju Element & Day Master Atmospheric Background (Result & Deep Fortunes) */}
+      {(activeView === 'result' || activeView === 'fortunes') && (
+        <div
+          className="fixed inset-0 pointer-events-none z-[1] transition-all duration-700"
+          style={{ backgroundImage: sajuAtmosphere.ambientBackgroundGradient }}
+          aria-hidden="true"
+        >
+          <img
+            src={sajuAtmosphere.artworkUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="hidden md:block absolute top-14 right-0 w-[420px] h-[420px] object-cover opacity-[0.055] [mask-image:radial-gradient(circle_at_75%_25%,black_0%,transparent_72%)]"
+          />
+        </div>
+      )}
+
       {/* Hanji Paper Grain & Ink Vignette */}
       <div className="hanji-vignette" aria-hidden="true" />
       <div className="hanji-grain-overlay" aria-hidden="true" />

@@ -1,10 +1,11 @@
 import { Check, Copy, Download, Phone, RotateCcw, Share2, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DancheongSeal, OhaengEmblem } from '@/src/components/DancheongMotifs';
 import type { PillarInfo, SajuResult } from '@/src/types/saju';
 import { getDisplayName } from '@/src/utils/nameDisplay';
 import { summarizeBenefits } from '@/src/utils/phone';
 import { OHAENG_META } from '@/src/utils/sajuEngine';
+import { buildSajuVisualAtmosphere } from '@/src/utils/sajuVisualTheme';
 
 interface ManseoryeokChartProps {
   result: SajuResult;
@@ -39,6 +40,7 @@ export function ManseoryeokChart({
   const displayName = getDisplayName(result.input);
   const genderLabel = result.input.gender === 'male' ? '남성 · 乾命' : '여성 · 坤命';
   const solarDateLabel = `${result.resolvedSolar.year}년 ${result.resolvedSolar.month}월 ${result.resolvedSolar.day}일`;
+  const atmosphere = useMemo(() => buildSajuVisualAtmosphere(result), [result]);
 
   const shareSummaryText = `[단청운담 | 丹靑運談] ${displayName}님의 심층 분석 결과\n• 생년월일: 양력 ${solarDateLabel} (${genderLabel}, ${result.birthContext.age}세)\n• 사주원국: ${
     result.pillars.hour.isUnknown
@@ -107,17 +109,17 @@ export function ManseoryeokChart({
     ctx.fillStyle = '#F6F4EF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Soft celadon & pink wash accents
-    const blueGrad = ctx.createRadialGradient(180, 120, 20, 180, 120, 360);
-    blueGrad.addColorStop(0, 'rgba(107, 164, 217, 0.18)');
-    blueGrad.addColorStop(1, 'rgba(107, 164, 217, 0)');
-    ctx.fillStyle = blueGrad;
+    // Dynamic Day Master & Yongsin Ohaeng glow accents
+    const primaryGrad = ctx.createRadialGradient(180, 120, 20, 180, 120, 400);
+    primaryGrad.addColorStop(0, atmosphere.dominantGlowRgba);
+    primaryGrad.addColorStop(1, 'rgba(246, 244, 239, 0)');
+    ctx.fillStyle = primaryGrad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const pinkGrad = ctx.createRadialGradient(900, 140, 20, 900, 140, 360);
-    pinkGrad.addColorStop(0, 'rgba(242, 181, 196, 0.22)');
-    pinkGrad.addColorStop(1, 'rgba(242, 181, 196, 0)');
-    ctx.fillStyle = pinkGrad;
+    const secondaryGrad = ctx.createRadialGradient(900, 140, 20, 900, 140, 400);
+    secondaryGrad.addColorStop(0, atmosphere.yongsinGlowRgba);
+    secondaryGrad.addColorStop(1, 'rgba(246, 244, 239, 0)');
+    ctx.fillStyle = secondaryGrad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Outer frame
@@ -125,10 +127,17 @@ export function ManseoryeokChart({
     ctx.lineWidth = 2;
     ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
 
+    // Top accent rule
+    const topBarGrad = ctx.createLinearGradient(36, 36, canvas.width - 36, 36);
+    topBarGrad.addColorStop(0, atmosphere.dominantHex);
+    topBarGrad.addColorStop(1, atmosphere.yongsinHex);
+    ctx.fillStyle = topBarGrad;
+    ctx.fillRect(36, 36, canvas.width - 72, 5);
+
     // Header text
-    ctx.fillStyle = '#4B89C7';
+    ctx.fillStyle = atmosphere.dominantHex;
     ctx.font = '600 20px "Noto Sans KR", sans-serif';
-    ctx.fillText('단청운담 | 丹靑運談 · 만세력 원국표', 72, 92);
+    ctx.fillText(`단청운담 | 丹靑運談 · ${atmosphere.themeTitleKo}`, 72, 92);
 
     ctx.fillStyle = '#1B2230';
     ctx.font = '700 36px "Gowun Batang", "Noto Serif KR", serif';
@@ -253,6 +262,10 @@ export function ManseoryeokChart({
                   대운 {result.daeunDirection}({result.daeunDirectionHanja}) {result.daeunStartAge}세
                 </span>
               </div>
+              <p className="mt-1.5 text-[11px] sm:text-xs text-[var(--text-muted)] break-keep">
+                <strong className="font-semibold text-[var(--text-hanji)]">원국 화폭 무드</strong>{' '}
+                · {atmosphere.atmosphereSummaryKo}
+              </p>
             </div>
           </div>
 
@@ -326,7 +339,7 @@ export function ManseoryeokChart({
         </div>
 
         {/* 4-Pillar Manseoryeok Table (시주 Hour | 일주 Day | 월주 Month | 년주 Year) */}
-        <div className="mt-6">
+        <div className="relative z-10 mt-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="font-display text-base md:text-lg font-bold text-[var(--text-hanji)]">
               사주 원국표 · 四柱元局 (시주 | 일주 | 월주 | 년주)
